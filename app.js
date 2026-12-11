@@ -187,6 +187,66 @@
   });
   function escapeHtml(s){ return String(s).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]; }); }
 
+  /* ---------- shareable link (Supabase) ---------- */
+  var _sb = null;
+  function supa(){
+    if (_sb) return _sb;
+    var C = window.DPMAKER_CONFIG;
+    if (!window.supabase || !C || !C.SUPABASE_URL) return null;
+    _sb = window.supabase.createClient(C.SUPABASE_URL, C.SUPABASE_KEY);
+    return _sb;
+  }
+  function randId(){
+    try { var a = new Uint8Array(10); crypto.getRandomValues(a);
+      var s = ""; for (var i = 0; i < a.length; i++) s += "0123456789abcdefghijklmnopqrstuvwxyz"[a[i] % 36];
+      return s;
+    } catch (e) { return Math.random().toString(36).slice(2, 12); }
+  }
+  function frameBlob(cb){ frameCanvas.toBlob(function (b) { cb(b, b && b.type === "image/webp" ? "webp" : "png"); }, "image/webp", 0.9); }
+  function linkMsg(t, cls){ var m = $("linkmsg"); m.hidden = !t; m.textContent = t || ""; m.className = "linkmsg" + (cls ? " " + cls : ""); }
+
+  $("createLink").addEventListener("click", function () {
+    if (!windowRect) { toast("Mark the photo area first"); return; }
+    var s = supa();
+    if (!s) { linkMsg("Online sharing isn't set up. Use “Other ways to share” below.", "err"); return; }
+    var btn = this, old = btn.textContent;
+    btn.disabled = true; btn.textContent = "Uploading…"; linkMsg("", "");
+    function done(){ btn.disabled = false; btn.textContent = old; }
+    frameBlob(function (blob, ext) {
+      var C = window.DPMAKER_CONFIG;
+      if (!blob) { done(); linkMsg("Couldn't prepare the image. Try again.", "err"); return; }
+      if (C.MAX_FRAME_BYTES && blob.size > C.MAX_FRAME_BYTES) { done(); linkMsg("Flyer file is too large. Use a smaller flyer and try again.", "err"); return; }
+      var id = randId(), path = id + "." + ext;
+      s.storage.from(C.BUCKET).upload(path, blob, { contentType: blob.type, upsert: false })
+        .then(function (up) {
+          if (up.error) throw up.error;
+          var frameUrl = s.storage.from(C.BUCKET).getPublicUrl(path).data.publicUrl;
+          return s.from("events").insert({
+            id: id, title: ($("title").value || "I'm attending"), accent: accent, ink: inkFor(accent),
+            cw: W, ch: H, wx: windowRect.x, wy: windowRect.y, ww: windowRect.w, wh: windowRect.h, frame_url: frameUrl
+          });
+        })
+        .then(function (ins) {
+          if (ins.error) throw ins.error;
+          var url = new URL("event.html?e=" + id, location.href).href;
+          $("linkUrl").value = url; $("linkbox").hidden = false;
+          linkMsg("Link ready — share it with your guests 🎉", "ok");
+          done();
+        })
+        .catch(function (err) {
+          done();
+          linkMsg("Couldn't create the link: " + ((err && err.message) ? err.message : "please try again."), "err");
+        });
+    });
+  });
+
+  $("copyLink").addEventListener("click", function () {
+    var i = $("linkUrl"); i.select();
+    var v = i.value, ok = function () { toast("Link copied"); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(v).then(ok, function () { try { document.execCommand("copy"); } catch (e) {} ok(); });
+    else { try { document.execCommand("copy"); } catch (e) {} ok(); }
+  });
+
   setAccent(accent);
 
   /* ================= EXPORTED GUEST PAGE (self-contained) ================= */

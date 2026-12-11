@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Add your photo</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700;800&display=swap">
+<style>
+:root{--accent:#D6208A;--ink:#ffffff}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;min-height:100vh;color:#fff;background:radial-gradient(130% 80% at 50% -10%,color-mix(in srgb,var(--accent) 55%,#120a16) 0%,#120a16 60%);font-family:"Poppins",system-ui,-apple-system,Segoe UI,Roboto,sans-serif;padding:20px 15px 46px;line-height:1.5}
+.wrap{max-width:440px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+header{text-align:center}h1{font-size:23px;font-weight:800;margin:2px 0 4px}.sub{color:rgba(255,255,255,.72);font-size:13px}
+.stage{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);border-radius:16px;padding:10px}
+.box{position:relative;width:100%;border-radius:11px;overflow:hidden;background:#241e30;touch-action:none;min-height:160px}
+canvas{display:block;width:100%;height:100%;cursor:grab}canvas:active{cursor:grabbing}
+.hint{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);background:rgba(0,0,0,.6);font-size:11px;font-weight:600;padding:6px 12px;border-radius:20px;pointer-events:none;opacity:0;transition:.2s}.hint.show{opacity:1}
+.btn{font:inherit;font-weight:700;font-size:15px;cursor:pointer;border:0;border-radius:13px;padding:15px 16px;width:100%;color:var(--ink);background:var(--accent)}
+.btn:hover{filter:brightness(1.08)}
+label.file{display:block;text-align:center}input[type=file]{position:absolute;width:1px;height:1px;opacity:0}
+.zoom{display:none;align-items:center;gap:12px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:13px;padding:12px 14px}.zoom.show{display:flex}.zoom span{font-size:12px;color:rgba(255,255,255,.75)}
+input[type=range]{-webkit-appearance:none;appearance:none;flex:1;height:6px;border-radius:6px;background:rgba(255,255,255,.2);outline:none}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;border-radius:50%;background:var(--accent);border:3px solid #120a16;cursor:pointer}
+input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:var(--accent);border:3px solid #120a16;cursor:pointer}
+.result{display:none;flex-direction:column;gap:9px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:16px;padding:13px;text-align:center}.result.show{display:flex}.result img{width:100%;border-radius:11px}.tip{font-size:12.5px;color:rgba(255,255,255,.78)}.tip b{color:#fff}
+.state{text-align:center;padding:40px 16px;color:rgba(255,255,255,.8);font-size:14px}
+.foot{text-align:center;font-size:11px;color:rgba(255,255,255,.5)}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%) translateY(14px);background:#fff;color:#120a16;font-size:13px;font-weight:700;padding:10px 18px;border-radius:22px;opacity:0;pointer-events:none;transition:.25s}.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+a.mk{color:rgba(255,255,255,.6)}
+</style>
+</head>
+<body>
+<div class="wrap" id="app">
+  <div class="state" id="state">Loading…</div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script>
+(function () {
+  "use strict";
+  var C = window.DPMAKER_CONFIG || {};
+  var app = document.getElementById("app"), stateEl = document.getElementById("state");
+  function D(id){return document.getElementById(id);}
+  var tT; function toast(m){var e=D("toast");if(!e)return;e.textContent=m;e.classList.add("show");clearTimeout(tT);tT=setTimeout(function(){e.classList.remove("show");},1900);}
+  function fail(msg){ stateEl.innerHTML = msg; }
+
+  var id = new URLSearchParams(location.search).get("e");
+  if (!id) { fail("No event in this link.<br><br>Make one at <a class='mk' href='index.html'>Event DP Maker</a>."); return; }
+  if (!window.supabase || !C.SUPABASE_URL) { fail("Could not load. Please check your connection and refresh."); return; }
+
+  var sb = window.supabase.createClient(C.SUPABASE_URL, C.SUPABASE_KEY);
+
+  sb.from("events").select("*").eq("id", id).single().then(function (res) {
+    if (res.error || !res.data) { fail("Sorry, this event link wasn’t found.<br>It may have been removed.<br><br>Make your own at <a class='mk' href='index.html'>Event DP Maker</a>."); return; }
+    build(res.data);
+  }).catch(function () { fail("Something went wrong loading this event. Please refresh."); });
+
+  function build(ev) {
+    document.documentElement.style.setProperty("--accent", ev.accent || "#D6208A");
+    document.documentElement.style.setProperty("--ink", ev.ink || "#ffffff");
+    document.title = (ev.title || "Add your photo");
+    var CW = ev.cw, CH = ev.ch, WIN = { x: ev.wx, y: ev.wy, w: ev.ww, h: ev.wh };
+
+    app.innerHTML =
+      '<header><h1>' + esc(ev.title || "I’m attending") + '</h1><div class="sub">Add your photo, drag it into place, and save your DP.</div></header>' +
+      '<div class="stage"><div class="box" style="aspect-ratio:' + CW + '/' + CH + '"><canvas id="cv" width="' + CW + '" height="' + CH + '"></canvas><div class="hint" id="hint">Drag to position · slider to zoom</div></div></div>' +
+      '<label class="file"><span class="btn" id="pickBtn">📷 Add your photo</span><input type="file" id="file" accept="image/*"></label>' +
+      '<div class="zoom" id="zoomWrap"><span>Zoom</span><input type="range" id="zoom" min="1" max="3.4" step="0.01" value="1"></div>' +
+      '<button class="btn" id="save">⬇️ Save my DP</button>' +
+      '<div class="result" id="result"><img id="out" alt="Your DP"><div class="tip"><b>Press &amp; hold the image</b> to save it to your phone, then post it!</div></div>' +
+      '<div class="foot">Made free with <a class="mk" href="index.html">Event DP Maker</a> · your photo never leaves your device.</div>';
+
+    var cv = D("cv"), ctx = cv.getContext("2d");
+    var frame = new Image(), fr = false, img = null, base = 1, zoom = 1, ox = 0, oy = 0;
+    frame.crossOrigin = "anonymous";
+    frame.onload = function () { fr = true; draw(); };
+    frame.onerror = function () { toast("Couldn't load the flyer"); };
+    frame.src = ev.frame_url;
+
+    D("file").addEventListener("change", function (e) {
+      var f = e.target.files && e.target.files[0]; if (!f) return;
+      var u = URL.createObjectURL(f), im = new Image();
+      im.onload = function () {
+        img = im; URL.revokeObjectURL(u);
+        base = Math.max(WIN.w / img.width, WIN.h / img.height); zoom = 1; D("zoom").value = 1; center();
+        D("zoomWrap").classList.add("show"); D("pickBtn").textContent = "🔄 Change photo";
+        var h = D("hint"); h.classList.add("show"); setTimeout(function(){h.classList.remove("show");}, 2600); draw();
+      };
+      im.src = u;
+    });
+    function dim(){ return { w: img.width*base*zoom, h: img.height*base*zoom }; }
+    function center(){ var d=dim(); ox=WIN.x+WIN.w/2-d.w/2; oy=WIN.y+WIN.h/2-d.h/2; clamp(); }
+    function clamp(){ if(!img)return; var d=dim(); ox=Math.min(WIN.x,Math.max(WIN.x+WIN.w-d.w,ox)); oy=Math.min(WIN.y,Math.max(WIN.y+WIN.h-d.h,oy)); }
+    D("zoom").addEventListener("input", function (e) { if(!img)return; var nz=parseFloat(e.target.value),cx=WIN.x+WIN.w/2,cy=WIN.y+WIN.h/2,so=base*zoom,sn=base*nz; ox=cx-((cx-ox)/so)*sn; oy=cy-((cy-oy)/so)*sn; zoom=nz; clamp(); draw(); });
+    var dg=false,lx=0,ly=0; function rt(){ return CW/cv.getBoundingClientRect().width; }
+    cv.addEventListener("pointerdown", function(e){ if(!img)return; dg=true; lx=e.clientX; ly=e.clientY; cv.setPointerCapture(e.pointerId); });
+    cv.addEventListener("pointermove", function(e){ if(!dg)return; var r=rt(); ox+=(e.clientX-lx)*r; oy+=(e.clientY-ly)*r; lx=e.clientX; ly=e.clientY; clamp(); draw(); });
+    cv.addEventListener("pointerup", function(){ dg=false; });
+    cv.addEventListener("pointercancel", function(){ dg=false; });
+    function draw(){
+      ctx.clearRect(0,0,CW,CH);
+      if(img){ var d=dim(); ctx.drawImage(img,ox,oy,d.w,d.h); }
+      else { ctx.fillStyle="#2b2436"; ctx.fillRect(WIN.x,WIN.y,WIN.w,WIN.h); ctx.fillStyle="rgba(255,255,255,.4)"; ctx.textAlign="center"; ctx.textBaseline="middle"; ctx.font="600 "+Math.round(WIN.w*0.07)+"px Poppins,sans-serif"; ctx.fillText("your photo",WIN.x+WIN.w/2,WIN.y+WIN.h/2); ctx.textAlign="left"; ctx.textBaseline="alphabetic"; }
+      if(fr) ctx.drawImage(frame,0,0,CW,CH);
+    }
+    D("save").addEventListener("click", function(){
+      if(!img){ toast("Add your photo first"); D("file").click(); return; }
+      draw();
+      try {
+        cv.toBlob(function(b){
+          var u=URL.createObjectURL(b); D("out").src=u; D("result").classList.add("show");
+          try{ var a=document.createElement("a"); a.href=u; a.download="my-dp.png"; document.body.appendChild(a); a.click(); a.remove(); }catch(e){}
+          D("result").scrollIntoView({behavior:"smooth",block:"center"}); toast("DP ready — save it below");
+        }, "image/png");
+      } catch(e) { toast("Save blocked by the browser — screenshot your DP instead"); }
+    });
+    draw();
+  }
+  function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]; }); }
+})();
+</script>
+</body>
+</html>

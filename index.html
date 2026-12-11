@@ -75,10 +75,23 @@
   <section class="card locked" id="s4">
     <div class="step"><span class="n">4</span><h2>Export &amp; share</h2></div>
     <div class="exports">
-      <button class="btn primary" id="exportPage">⬇️ Download guest page (HTML)</button>
-      <button class="btn ghost" id="exportPng">⬇️ Download transparent frame (PNG)</button>
+      <button class="btn primary" id="createLink">🔗 Create shareable link</button>
+      <div class="linkbox" id="linkbox" hidden>
+        <input type="text" id="linkUrl" readonly>
+        <button class="btn ghost sm" id="copyLink">Copy</button>
+      </div>
+      <p class="linkmsg" id="linkmsg" hidden></p>
     </div>
-    <p class="tip">Send the <b>guest page</b> file to everyone attending (WhatsApp, email) — they open it, add their photo and save. Or host it free on GitHub Pages / Netlify and share the link. The PNG is the see-through frame if you want to build your own.</p>
+    <p class="tip">Tap <b>Create shareable link</b> and send that link to everyone attending (WhatsApp, status, email). They open it, add their photo and save — no app, no sign-up. Each event gets its own private link.</p>
+
+    <details class="more">
+      <summary>Other ways to share</summary>
+      <div class="exports" style="margin-top:12px">
+        <button class="btn ghost" id="exportPage">⬇️ Download guest page (HTML file)</button>
+        <button class="btn ghost" id="exportPng">⬇️ Download transparent frame (PNG)</button>
+      </div>
+      <p class="tip">The <b>HTML file</b> works with no internet — send the file itself and guests open it. The <b>PNG</b> is just the see-through frame if you want to build your own.</p>
+    </details>
   </section>
 
   <footer class="foot">
@@ -87,6 +100,8 @@
 </div>
 
 <div class="toast" id="toast"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
