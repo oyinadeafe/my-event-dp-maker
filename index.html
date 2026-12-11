@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Event DP Maker</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Turn any event flyer into an 'I'm attending' DP frame your guests can add their photo to — free, no watermark, works on any phone.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <div class="brand">🎞️ Event DP Maker</div>
+    <p class="lede">Turn <b>any flyer</b> into an “I’m attending” photo frame. Guests add their picture, your design stays on top, everyone gets a shareable DP. Free, no watermark, no sign-up.</p>
+  </header>
+
+  <!-- STEP 1 -->
+  <section class="card" id="s1">
+    <div class="step"><span class="n">1</span><h2>Upload your flyer</h2></div>
+    <label class="drop" id="drop" for="file">
+      <input type="file" id="file" accept="image/*" hidden>
+      <div class="drop-in">
+        <div class="drop-ic">⬆️</div>
+        <div class="drop-t">Tap to choose your flyer</div>
+        <div class="drop-s">PNG or JPG. Best if the photo area is a solid flat colour, or a transparent PNG.</div>
+      </div>
+    </label>
+    <p class="tip">💡 In your flyer, fill the spot where the guest’s picture should go with <b>one solid colour</b> (bright <b>green</b> or <b>magenta</b> work best, but any colour is fine). Anything drawn <i>over</i> that area — heads, flowers, text — will stay on top of the photo.</p>
+  </section>
+
+  <!-- STEP 2 -->
+  <section class="card locked" id="s2">
+    <div class="step"><span class="n">2</span><h2>Mark the photo area</h2></div>
+    <div class="editor">
+      <div class="stageWrap">
+        <canvas id="cv" class="stage"></canvas>
+        <div class="eyhint" id="eyhint">👆 Click the colour of the photo area</div>
+      </div>
+      <div class="ctrls">
+        <div class="mode" id="modeRow">
+          <span class="lab">Marking by</span>
+          <span class="pill" id="modePill">—</span>
+        </div>
+        <button class="btn ghost sm" id="repick">🎯 Pick the photo-area colour again</button>
+        <label class="field">
+          <span>Match strength <small id="tolVal"></small></span>
+          <input type="range" id="tol" min="8" max="140" step="1" value="55">
+          <small class="hint">Higher = removes more shades of that colour. Lower = stricter.</small>
+        </label>
+        <label class="check"><input type="checkbox" id="sampleToggle" checked> Show a sample photo in the window</label>
+        <p class="warn" id="warn" hidden></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- STEP 3 -->
+  <section class="card locked" id="s3">
+    <div class="step"><span class="n">3</span><h2>Style the guest page</h2></div>
+    <div class="field">
+      <span>Page heading</span>
+      <input type="text" id="title" class="txt" value="I’m attending" maxlength="48">
+    </div>
+    <div class="field">
+      <span>Button &amp; accent colour <small>— pick one that matches your flyer</small></span>
+      <div class="swatches" id="swatches"></div>
+      <label class="custom">Custom <input type="color" id="customCol" value="#D6208A"></label>
+    </div>
+  </section>
+
+  <!-- STEP 4 -->
+  <section class="card locked" id="s4">
+    <div class="step"><span class="n">4</span><h2>Export &amp; share</h2></div>
+    <div class="exports">
+      <button class="btn primary" id="exportPage">⬇️ Download guest page (HTML)</button>
+      <button class="btn ghost" id="exportPng">⬇️ Download transparent frame (PNG)</button>
+    </div>
+    <p class="tip">Send the <b>guest page</b> file to everyone attending (WhatsApp, email) — they open it, add their photo and save. Or host it free on GitHub Pages / Netlify and share the link. The PNG is the see-through frame if you want to build your own.</p>
+  </section>
+
+  <footer class="foot">
+    Built with <a href="https://github.com/oyinadeafe/my-event-dp-maker" target="_blank" rel="noopener">Event DP Maker</a> · everything runs in your browser — no photo ever leaves your device.
+  </footer>
+</div>
+
+<div class="toast" id="toast"></div>
+<script src="app.js"></script>
+</body>
+</html>
