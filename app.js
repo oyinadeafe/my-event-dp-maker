@@ -230,7 +230,7 @@
           if (ins.error) throw ins.error;
           var url = new URL("event.html?e=" + id, location.href).href;
           $("linkUrl").value = url; $("linkbox").hidden = false;
-          linkMsg("Link ready — share it with your guests 🎉", "ok");
+          linkMsg("Link ready — share it with your guests.", "ok");
           done();
         })
         .catch(function (err) {
@@ -266,7 +266,8 @@
 '.box{position:relative;width:100%;aspect-ratio:{{CW}}/{{CH}};border-radius:11px;overflow:hidden;background:#241e30;touch-action:none}',
 'canvas{display:block;width:100%;height:100%;cursor:grab}canvas:active{cursor:grabbing}',
 '.hint{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);background:rgba(0,0,0,.6);font-size:11px;font-weight:600;padding:6px 12px;border-radius:20px;pointer-events:none;opacity:0;transition:.2s}.hint.show{opacity:1}',
-'.btn{font:inherit;font-weight:700;font-size:15px;cursor:pointer;border:0;border-radius:13px;padding:15px 16px;width:100%;color:var(--ink);background:var(--accent)}',
+'.btn{font:inherit;font-weight:700;font-size:15px;cursor:pointer;border:0;border-radius:13px;padding:15px 16px;width:100%;color:var(--ink);background:var(--accent);display:inline-flex;align-items:center;justify-content:center;gap:8px}',
+'.ic{width:18px;height:18px;flex:none}',
 '.btn:hover{filter:brightness(1.08)}.btn.ghost{background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.18)}',
 'label.file{display:block;text-align:center}input[type=file]{position:absolute;width:1px;height:1px;opacity:0}',
 '.zoom{display:none;align-items:center;gap:12px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:13px;padding:12px 14px}.zoom.show{display:flex}.zoom span{font-size:12px;color:rgba(255,255,255,.75)}',
@@ -279,9 +280,9 @@
 '</style></head><body><div class="wrap">',
 '<header><h1>{{TITLE}}</h1><div class="sub">Add your photo, drag it into place, and save your DP.</div></header>',
 '<div class="stage"><div class="box"><canvas id="cv" width="{{CW}}" height="{{CH}}"></canvas><div class="hint" id="hint">Drag to position · slider to zoom</div></div></div>',
-'<label class="file"><span class="btn" id="pickBtn">📷 Add your photo</span><input type="file" id="file" accept="image/*"></label>',
+'<label class="file"><span class="btn" id="pickBtn"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3Z"/><circle cx="12" cy="13" r="3.5"/></svg><span id="pickTxt">Add your photo</span></span><input type="file" id="file" accept="image/*"></label>',
 '<div class="zoom" id="zoomWrap"><span>Zoom</span><input type="range" id="zoom" min="1" max="3.4" step="0.01" value="1"></div>',
-'<button class="btn" id="save">⬇️ Save my DP</button>',
+'<button class="btn" id="save"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>Save my DP</button>',
 '<div class="result" id="result"><img id="out" alt="Your DP"><div class="tip"><b>Press &amp; hold the image</b> to save it to your phone, then post it!</div></div>',
 '<div class="foot">Made free with Event DP Maker · your photo never leaves your device.</div>',
 '</div><div class="toast" id="toast"></div>',
@@ -293,7 +294,7 @@
 'frame.onload=function(){fr=true;draw();};frame.src=FRAME_SRC;',
 'function D(id){return document.getElementById(id);}',
 'var tT;function toast(m){var e=D("toast");e.textContent=m;e.classList.add("show");clearTimeout(tT);tT=setTimeout(function(){e.classList.remove("show");},1900);}',
-'D("file").addEventListener("change",function(e){var f=e.target.files&&e.target.files[0];if(!f)return;var u=URL.createObjectURL(f),im=new Image();im.onload=function(){img=im;URL.revokeObjectURL(u);base=Math.max(WIN.w/img.width,WIN.h/img.height);zoom=1;D("zoom").value=1;center();D("zoomWrap").classList.add("show");D("pickBtn").textContent="🔄 Change photo";var h=D("hint");h.classList.add("show");setTimeout(function(){h.classList.remove("show");},2600);draw();};im.src=u;});',
+'D("file").addEventListener("change",function(e){var f=e.target.files&&e.target.files[0];if(!f)return;var u=URL.createObjectURL(f),im=new Image();im.onload=function(){img=im;URL.revokeObjectURL(u);base=Math.max(WIN.w/img.width,WIN.h/img.height);zoom=1;D("zoom").value=1;center();D("zoomWrap").classList.add("show");D("pickTxt").textContent="Change photo";var h=D("hint");h.classList.add("show");setTimeout(function(){h.classList.remove("show");},2600);draw();};im.src=u;});',
 'function dim(){return{w:img.width*base*zoom,h:img.height*base*zoom};}',
 'function center(){var d=dim();ox=WIN.x+WIN.w/2-d.w/2;oy=WIN.y+WIN.h/2-d.h/2;clamp();}',
 'function clamp(){if(!img)return;var d=dim();ox=Math.min(WIN.x,Math.max(WIN.x+WIN.w-d.w,ox));oy=Math.min(WIN.y,Math.max(WIN.y+WIN.h-d.h,oy));}',

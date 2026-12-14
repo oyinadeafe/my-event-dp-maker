@@ -14,7 +14,10 @@
 <div class="wrap">
 
   <header class="top">
-    <div class="brand">🎞️ Event DP Maker</div>
+    <div class="brand">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.6"/><path d="m21 15-5-5L6 20"/></svg>
+      Event DP Maker
+    </div>
     <p class="lede">Turn <b>any flyer</b> into an “I’m attending” photo frame. Guests add their picture, your design stays on top, everyone gets a shareable DP. Free, no watermark, no sign-up.</p>
   </header>
 
@@ -24,12 +27,14 @@
     <label class="drop" id="drop" for="file">
       <input type="file" id="file" accept="image/*" hidden>
       <div class="drop-in">
-        <div class="drop-ic">⬆️</div>
+        <div class="drop-ic">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3"/><path d="m7 8 5-5 5 5"/><path d="M5 15v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4"/></svg>
+        </div>
         <div class="drop-t">Tap to choose your flyer</div>
         <div class="drop-s">PNG or JPG. Best if the photo area is a solid flat colour, or a transparent PNG.</div>
       </div>
     </label>
-    <p class="tip">💡 In your flyer, fill the spot where the guest’s picture should go with <b>one solid colour</b> (bright <b>green</b> or <b>magenta</b> work best, but any colour is fine). Anything drawn <i>over</i> that area — heads, flowers, text — will stay on top of the photo.</p>
+    <p class="tip"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7c.6.5 1 .9 1 1.8v.5h6v-.5c0-.9.4-1.3 1-1.8A7 7 0 0 0 12 2Z"/></svg>In your flyer, fill the spot where the guest’s picture should go with <b>one solid colour</b> (bright <b>green</b> or <b>magenta</b> work best, but any colour is fine). Anything drawn <i>over</i> that area — heads, flowers, text — will stay on top of the photo.</p>
   </section>
 
   <!-- STEP 2 -->
@@ -38,14 +43,17 @@
     <div class="editor">
       <div class="stageWrap">
         <canvas id="cv" class="stage"></canvas>
-        <div class="eyhint" id="eyhint">👆 Click the colour of the photo area</div>
+        <div class="eyhint" id="eyhint">Click the colour of the photo area</div>
       </div>
       <div class="ctrls">
         <div class="mode" id="modeRow">
           <span class="lab">Marking by</span>
           <span class="pill" id="modePill">—</span>
         </div>
-        <button class="btn ghost sm" id="repick">🎯 Pick the photo-area colour again</button>
+        <button class="btn ghost sm" id="repick">
+          <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>
+          Pick the photo-area colour again
+        </button>
         <label class="field">
           <span>Match strength <small id="tolVal"></small></span>
           <input type="range" id="tol" min="8" max="140" step="1" value="55">
@@ -75,20 +83,29 @@
   <section class="card locked" id="s4">
     <div class="step"><span class="n">4</span><h2>Export &amp; share</h2></div>
     <div class="exports">
-      <button class="btn primary" id="createLink">🔗 Create shareable link</button>
+      <button class="btn primary" id="createLink">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 13.5a4 4 0 0 0 5.66 0l2.84-2.84a4 4 0 1 0-5.66-5.66l-1.1 1.1"/><path d="M14.5 10.5a4 4 0 0 0-5.66 0l-2.84 2.84a4 4 0 1 0 5.66 5.66l1.1-1.1"/></svg>
+        Create shareable link
+      </button>
       <div class="linkbox" id="linkbox" hidden>
         <input type="text" id="linkUrl" readonly>
         <button class="btn ghost sm" id="copyLink">Copy</button>
       </div>
       <p class="linkmsg" id="linkmsg" hidden></p>
     </div>
-    <p class="tip">Tap <b>Create shareable link</b> and send that link to everyone attending (WhatsApp, status, email). They open it, add their photo and save — no app, no sign-up. Each event gets its own private link.</p>
+    <p class="tip"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7c.6.5 1 .9 1 1.8v.5h6v-.5c0-.9.4-1.3 1-1.8A7 7 0 0 0 12 2Z"/></svg>Tap <b>Create shareable link</b> and send that link to everyone attending (WhatsApp, status, email). They open it, add their photo and save — no app, no sign-up. Each event gets its own private link.</p>
 
     <details class="more">
       <summary>Other ways to share</summary>
       <div class="exports" style="margin-top:12px">
-        <button class="btn ghost" id="exportPage">⬇️ Download guest page (HTML file)</button>
-        <button class="btn ghost" id="exportPng">⬇️ Download transparent frame (PNG)</button>
+        <button class="btn ghost" id="exportPage">
+          <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
+          Download guest page (HTML file)
+        </button>
+        <button class="btn ghost" id="exportPng">
+          <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
+          Download transparent frame (PNG)
+        </button>
       </div>
       <p class="tip">The <b>HTML file</b> works with no internet — send the file itself and guests open it. The <b>PNG</b> is just the see-through frame if you want to build your own.</p>
     </details>
